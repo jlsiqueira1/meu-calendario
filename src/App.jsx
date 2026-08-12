@@ -1,11 +1,19 @@
+import { HashRouter, Route, Routes } from 'react-router-dom'
+import CalendarPage from './features/calendar/CalendarPage.jsx'
+import DayPage from './features/day/DayPage.jsx'
+
+// HashRouter (URLs com #) em vez de BrowserRouter: no GitHub Pages não
+// há servidor tratando rotas, então recarregar uma URL como
+// /dia/2026-08-12 daria 404. Com hash, a navegação nunca sai de
+// index.html, então sempre funciona em hospedagem estática.
 function App() {
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-slate-800">Minha Rotina</h1>
-        <p className="mt-2 text-slate-500">Projeto configurado. Próxima etapa: calendário mensal.</p>
-      </div>
-    </div>
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<CalendarPage />} />
+        <Route path="/dia/:data" element={<DayPage />} />
+      </Routes>
+    </HashRouter>
   )
 }
 
