@@ -39,6 +39,13 @@ export default function CalendarPage() {
           >
             ›
           </button>
+          <Link
+            to="/configuracoes"
+            className="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-600 flex items-center justify-center"
+            aria-label="Editar rotina"
+          >
+            ⚙
+          </Link>
         </div>
       </header>
 
