@@ -1,33 +1,42 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { inicioDaSemana, paraISODate } from '../../lib/date.js'
-import { calcularResumo } from '../../lib/progresso.js'
-import { getTodosOsChecklists } from '../../lib/storage/checklistRepository.js'
+import { calcularResumoRegistros, mergeEntradasPeso } from '../../lib/progresso.js'
+import { listarRegistros } from '../../lib/storage/registroRepository.js'
 import { addWeightEntry, listWeightEntries } from '../../lib/storage/weightRepository.js'
 import { useRotinaOverrides } from '../../hooks/useRotinaOverrides.js'
 import WeightChart from './WeightChart.jsx'
 
 function CardResumo({ titulo, resumo }) {
+  const porcentagem =
+    resumo.diasNoPeriodo === 0 ? 0 : Math.round((resumo.diasComRegistro / resumo.diasNoPeriodo) * 100)
+
   return (
     <div className="rounded-lg bg-white border border-slate-200 p-4">
       <p className="text-xs font-medium text-slate-500">{titulo}</p>
-      <p className="text-2xl font-bold text-slate-800 mt-1">{resumo.porcentagem}%</p>
+      <p className="text-2xl font-bold text-slate-800 mt-1">{porcentagem}%</p>
       <p className="text-xs text-slate-400 mt-1">
-        {resumo.treinosFeitos}/{resumo.treinosEsperados} treinos · {resumo.feito}/{resumo.esperado} metas
+        {resumo.diasComRegistro}/{resumo.diasNoPeriodo} dias · {resumo.treinosRegistrados}/{resumo.treinosEsperados} treinos
       </p>
+      {(resumo.mediaKcal !== null || resumo.mediaProteina !== null) && (
+        <p className="text-xs text-slate-400">
+          méd. {resumo.mediaKcal !== null ? `${resumo.mediaKcal.toLocaleString('pt-BR')}kcal` : '—'} ·{' '}
+          {resumo.mediaProteina !== null ? `${resumo.mediaProteina}g proteína` : '—'}
+        </p>
+      )}
     </div>
   )
 }
 
 export default function ProgressPage() {
   const { overrides } = useRotinaOverrides()
-  const [checklists, setChecklists] = useState(null)
+  const [registros, setRegistros] = useState(null)
   const [pesos, setPesos] = useState(null)
   const [novoPeso, setNovoPeso] = useState('')
   const [dataNovoPeso, setDataNovoPeso] = useState(() => paraISODate(new Date()))
 
   useEffect(() => {
-    getTodosOsChecklists().then(setChecklists)
+    listarRegistros().then(setRegistros)
     listWeightEntries().then(setPesos)
   }, [])
 
@@ -40,15 +49,16 @@ export default function ProgressPage() {
     setNovoPeso('')
   }
 
-  const carregando = overrides === null || checklists === null || pesos === null
+  const carregando = overrides === null || registros === null || pesos === null
 
   const hoje = new Date()
   const resumoSemana = carregando
     ? null
-    : calcularResumo(inicioDaSemana(hoje), hoje, checklists, overrides)
+    : calcularResumoRegistros(inicioDaSemana(hoje), hoje, registros, overrides)
   const resumoMes = carregando
     ? null
-    : calcularResumo(new Date(hoje.getFullYear(), hoje.getMonth(), 1), hoje, checklists, overrides)
+    : calcularResumoRegistros(new Date(hoje.getFullYear(), hoje.getMonth(), 1), hoje, registros, overrides)
+  const pesosParaGrafico = carregando ? [] : mergeEntradasPeso(pesos, registros)
 
   return (
     <div className="min-h-screen bg-slate-50 pb-10">
@@ -70,8 +80,11 @@ export default function ProgressPage() {
             <section>
               <h2 className="text-sm font-semibold text-slate-500 mb-2">Evolução do peso</h2>
               <div className="rounded-lg bg-white border border-slate-200 p-3">
-                <WeightChart entradas={pesos} />
+                <WeightChart entradas={pesosParaGrafico} />
               </div>
+              <p className="text-xs text-slate-400 mt-1">
+                Inclui o peso registrado no dia (quando preenchido) e as pesagens abaixo.
+              </p>
 
               <form onSubmit={registrarPeso} className="mt-3 flex gap-2">
                 <input

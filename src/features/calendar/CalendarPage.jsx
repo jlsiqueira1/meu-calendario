@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { comMeses, matrizDoMes, MESES } from '../../lib/date.js'
 import { useRotinaOverrides } from '../../hooks/useRotinaOverrides.js'
+import { listarRegistros } from '../../lib/storage/registroRepository.js'
 import CalendarGrid from './CalendarGrid.jsx'
 import { ESTILO_EVENTO } from './eventoEstilos.js'
 
@@ -11,6 +12,11 @@ export default function CalendarPage() {
     return new Date(hoje.getFullYear(), hoje.getMonth(), 1)
   })
   const { overrides } = useRotinaOverrides()
+  const [datasComRegistro, setDatasComRegistro] = useState(null)
+
+  useEffect(() => {
+    listarRegistros().then((registros) => setDatasComRegistro(new Set(Object.keys(registros))))
+  }, [])
 
   const semanas = matrizDoMes(mesVisivel.getFullYear(), mesVisivel.getMonth())
 
@@ -50,11 +56,16 @@ export default function CalendarPage() {
       </header>
 
       <main className="px-4 max-w-md mx-auto">
-        {overrides === null ? (
+        {overrides === null || datasComRegistro === null ? (
           <p className="text-sm text-slate-400 py-8 text-center">Carregando…</p>
         ) : (
           <>
-            <CalendarGrid semanas={semanas} mesAtual={mesVisivel.getMonth()} overrides={overrides} />
+            <CalendarGrid
+              semanas={semanas}
+              mesAtual={mesVisivel.getMonth()}
+              overrides={overrides}
+              datasComRegistro={datasComRegistro}
+            />
 
             <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-500">
               {Object.entries(ESTILO_EVENTO).map(([tipo, estilo]) => (
@@ -63,6 +74,10 @@ export default function CalendarPage() {
                   {estilo.nome}
                 </div>
               ))}
+              <div className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-slate-800" />
+                Dia com registro
+              </div>
             </div>
 
             <Link

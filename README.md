@@ -7,7 +7,9 @@ faculdade, trabalho, treinos de musculação, boxe e dieta.
 
 - 📅 **Calendário mensal** com a rotina recorrente da semana — aulas, trabalho,
   academia (divisão ABC) e boxe
-- ✅ **Checklist diário de metas**: treino do dia, proteína, calorias, água e ceia
+- 📝 **Registro diário**: o que comeu em cada refeição (com kcal/proteína opcionais),
+  atividades do dia (treino, caminhada etc.), água, peso e uma nota livre — tudo
+  salvo automaticamente por data
 - 📊 **Resumo de progresso** semanal e mensal, com registro de peso e gráfico
   de evolução
 - ⚙️ **Rotina editável** sem mexer no código principal
@@ -55,7 +57,7 @@ Tem duas formas:
    valores. Os comentários no início do arquivo explicam a convenção dos dias da semana
    (0 = domingo … 6 = sábado).
 
-Os dados do dia a dia (checklist marcado e pesagens) ficam guardados só no seu
+Os dados do dia a dia (registros diários e pesagens) ficam guardados só no seu
 navegador (`localStorage`), então são por dispositivo — não sincronizam entre celular e
 computador automaticamente.
 

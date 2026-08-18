@@ -5,8 +5,7 @@ import { useRotinaOverrides } from '../../hooks/useRotinaOverrides.js'
 import { rotinaPadrao } from '../../config/rotina.js'
 import Agenda from './Agenda.jsx'
 import MealPlan from './MealPlan.jsx'
-import Checklist from './Checklist.jsx'
-import { ITENS_CHECKLIST_BASE } from './checklistItens.js'
+import RegistroDia from './RegistroDia.jsx'
 
 export default function DayPage() {
   const { data: dataISO } = useParams()
@@ -19,18 +18,9 @@ export default function DayPage() {
   const data = deISODate(dataISO)
   const info = getDiaInfo(data, overrides)
 
-  const eventoTreino = info.eventos.find((e) => ['academia', 'boxe', 'livre'].includes(e.tipo))
   const ehDiaDeTreino = info.eventos.some((e) => e.tipo === 'academia' || e.tipo === 'boxe')
-
-  const itensChecklist = info.descanso
-    ? ITENS_CHECKLIST_BASE
-    : [
-        {
-          chave: 'treino',
-          label: eventoTreino ? `Treino do dia feito — ${eventoTreino.label}` : 'Treino do dia feito',
-        },
-        ...ITENS_CHECKLIST_BASE,
-      ]
+  const metaKcal = ehDiaDeTreino ? rotinaPadrao.dieta.metas.kcalDiaTreino : rotinaPadrao.dieta.metas.kcal
+  const metaProteina = rotinaPadrao.dieta.metas.proteinaMinG
 
   return (
     <div className="min-h-screen bg-slate-50 pb-10">
@@ -58,8 +48,8 @@ export default function DayPage() {
         </section>
 
         <section>
-          <h2 className="text-sm font-semibold text-slate-500 mb-2">Checklist do dia</h2>
-          <Checklist dataISO={dataISO} itens={itensChecklist} />
+          <h2 className="text-sm font-semibold text-slate-500 mb-2">Registro do dia</h2>
+          <RegistroDia dataISO={dataISO} metaKcal={metaKcal} metaProteina={metaProteina} />
         </section>
       </main>
     </div>

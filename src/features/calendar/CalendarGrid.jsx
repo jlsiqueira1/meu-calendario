@@ -3,7 +3,7 @@ import { DIAS_SEMANA_ABREV, ehHoje, paraISODate } from '../../lib/date.js'
 import { getDiaInfo } from '../../lib/rotina.js'
 import { ESTILO_EVENTO } from './eventoEstilos.js'
 
-export default function CalendarGrid({ semanas, mesAtual, overrides }) {
+export default function CalendarGrid({ semanas, mesAtual, overrides, datasComRegistro }) {
   return (
     <div>
       <div className="grid grid-cols-7 text-center text-xs font-medium text-slate-400 mb-1">
@@ -23,10 +23,13 @@ export default function CalendarGrid({ semanas, mesAtual, overrides }) {
               <Link
                 key={iso}
                 to={`/dia/${iso}`}
-                className={`min-h-16 rounded-lg p-1 flex flex-col items-center gap-1 border transition-colors ${
+                className={`relative min-h-16 rounded-lg p-1 flex flex-col items-center gap-1 border transition-colors ${
                   doMesAtual ? 'bg-white border-slate-200' : 'bg-slate-50 border-transparent text-slate-300'
                 } ${ehHoje(dia) ? 'ring-2 ring-slate-800' : ''}`}
               >
+                {datasComRegistro.has(iso) && (
+                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-slate-800" aria-hidden="true" />
+                )}
                 <span className={`text-sm ${doMesAtual ? 'text-slate-700' : 'text-slate-300'}`}>
                   {dia.getDate()}
                 </span>
